@@ -18,15 +18,15 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/heestand-xyz/PixelColor",
-            from: "3.1.0"
+            from: "3.3.0"
         ),
         .package(
             url: "https://github.com/heestand-xyz/AsyncGraphics",
-            from: "3.0.0"
+            from: "4.0.0"
         ),
         .package(
             url: "https://github.com/heestand-xyz/TextureMap",
-            from: "2.1.0"
+            from: "3.0.0"
         ),
     ],
     targets: [
