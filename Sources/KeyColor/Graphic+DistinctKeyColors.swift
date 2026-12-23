@@ -56,8 +56,20 @@ private actor DistinctColorHistogram {
         var xyWeight: SIMD4<Float>
     }
 
-    private enum HistogramError: Error {
+    private enum HistogramError: LocalizedError, CustomLocalizedStringResourceConvertible {
         case unavailable
+
+        var errorDescription: String? {
+            String(localized: localizedStringResource)
+        }
+
+        var localizedStringResource: LocalizedStringResource {
+            let catalog: LocalizedStringResource.BundleDescription = .atURL(Bundle.module.bundleURL)
+            return switch self {
+            case .unavailable:
+                .init("error.histogram.unavailable", defaultValue: "The color histogram is unavailable.", bundle: catalog)
+            }
+        }
     }
 
     func candidates(

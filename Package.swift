@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "KeyColor",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
         .macOS(.v14),
@@ -37,7 +38,7 @@ let package = Package(
                 "TextureMap",
                 "PixelColor",
             ],
-            resources: [.process("Shaders")]
+            resources: [.process("Shaders"), .process("Localizable.xcstrings")]
         ),
         .testTarget(
             name: "KeyColorTests",
