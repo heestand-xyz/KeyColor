@@ -127,4 +127,18 @@ uses the shortest hue path and averages saturation and brightness separately,
 preserving their thresholds without mixing complementary colors into gray.
 Reset the history and filter when the source changes or rotates.
 
+### Colors from top to bottom
+
+Slice the image into equally tall bands, and get one color from each:
+
+```swift
+let bands = try await graphic.bandKeyColors(count: 5)
+let colors = bands.samples.map(\.color)
+```
+
+The most colorful pixel in each band is used, unless those colors are too alike.
+Then color groups are chosen together, to be vivid and different from each other.
+Change when that happens with `varietyThreshold`; `0.0` always uses the vivid colors.
+For live graphics, pass the last result in `previous` to keep the palette steady.
+
 > Powered by [PixelColor](https://github.com/heestand-xyz/PixelColor) and [AsyncGraphics](https://github.com/heestand-xyz/AsyncGraphics)
