@@ -141,4 +141,12 @@ Then color groups are chosen together, to be vivid and different from each other
 Change when that happens with `varietyThreshold`; `0.0` always uses the vivid colors.
 For live graphics, pass the last result in `previous` to keep the palette steady.
 
+Find where the colors are in another image, like a photo taken a moment later:
+
+```swift
+let samples = try await photo.locatingBandKeyColors(bands.samples)
+```
+
+The colors are unchanged, and each one moves to its nearest match within the same band.
+
 > Powered by [PixelColor](https://github.com/heestand-xyz/PixelColor) and [AsyncGraphics](https://github.com/heestand-xyz/AsyncGraphics)

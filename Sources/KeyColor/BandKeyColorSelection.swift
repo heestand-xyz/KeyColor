@@ -24,6 +24,8 @@ enum BandKeyColorSelection {
     private static let groupCount = 8
     private static let minimumShare = 0.03
     private static let minimumLightness = 0.25
+    /// Colors closer than this look the same.
+    private static let noticeableDistance = 0.02
 
     // MARK: - Vivid
 
@@ -204,6 +206,48 @@ enum BandKeyColorSelection {
         }
         search(0, score: 0)
         return best.map { groups[$0] }
+    }
+
+    // MARK: - Location
+
+    struct Pixels {
+        let channels: [CGFloat]
+        let width: Int
+        let height: Int
+    }
+
+    /// Moves each sample to the pixel in its band with the nearest color, in any of the images.
+    static func locate(_ samples: [KeyColorSample], in images: [Pixels], count: Int) throws -> [KeyColorSample] {
+        try samples.map { sample in
+            let target = lab(red: sample.color.red, green: sample.color.green, blue: sample.color.blue)
+            let band = min(max(Int(sample.location.y * CGFloat(count)), 0), count - 1)
+            var location = sample.location
+            var bestCost = Double.infinity
+            for image in images {
+                try Task.checkCancellation()
+                for y in (band * image.height / count)..<((band + 1) * image.height / count) {
+                    for x in 0..<image.width {
+                        let pixel = (y * image.width + x) * 4
+                        let red = image.channels[pixel]
+                        let green = image.channels[pixel + 1]
+                        let blue = image.channels[pixel + 2]
+                        guard red.isFinite, green.isFinite, blue.isFinite, image.channels[pixel + 3] > 0 else { continue }
+                        let candidate = CGPoint(
+                            x: (CGFloat(x) + 0.5) / CGFloat(image.width),
+                            y: (CGFloat(y) + 0.5) / CGFloat(image.height)
+                        )
+                        // Among colors that look the same, stay close to the previous location.
+                        let difference = max(distance(target, lab(red: red, green: green, blue: blue)), noticeableDistance)
+                        let offset = hypot(candidate.x - sample.location.x, candidate.y - sample.location.y)
+                        let cost = difference + noticeableDistance * Double(offset)
+                        guard cost < bestCost else { continue }
+                        bestCost = cost
+                        location = candidate
+                    }
+                }
+            }
+            return KeyColorSample(color: sample.color, location: location)
+        }
     }
 
     // MARK: - Color
